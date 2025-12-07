@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Farmer Dashboard</title>
+
+  <style>
+    /* Global Layout */
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #d4fcd3, #a8e4a0);
+      margin: 0;
+      padding: 40px 0;
+      display: flex;
+      justify-content: center;
+      color: #111827;
+    }
+
+    /* Main Container */
+    .container {
+      width: 90%;
+      max-width: 1100px;
+    }
+
+    /* Language + Theme bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .lang-switch label {
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .lang-switch select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #aaa;
+      font-size: 14px;
+    }
+
+    .theme-toggle button {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Marquee */
+    .marquee {
+      background: #1b5e20;
+      color: #f1fdf3;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin: 10px 0 20px 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    /* Heading */
+    h1 {
+      text-align: center;
+      font-size: 36px;
+      font-weight: 700;
+      color: #1b5e20;
+      margin-bottom: 30px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+
+    /* Card Section */
+    .card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 15px;
+      margin: 20px 0;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      transition: 0.3s ease-in-out;
+      border-left: 8px solid #1b5e20;
+    }
+
+    .card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.18);
+    }
+
+    /* Headings inside cards */
+    .card h2 {
+      font-size: 22px;
+      color: #1b5e20;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    label {
+      font-weight: 500;
+      margin-top: 6px;
+      display: block;
+    }
+
+    /* Inputs & Dropdowns */
+    input,
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #a5a5a5;
+      outline: none;
+      font-size: 15px;
+      margin: 8px 0;
+      transition: 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #1b5e20;
+      box-shadow: 0 0 8px rgba(27, 94, 32, 0.3);
+    }
+
+    /* Buttons */
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #1b5e20;
+      color: #fff;
+      font-weight: 600;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #2e7d32;
+      transform: scale(1.05);
+    }
+
+    /* Result text */
+    p {
+      font-size: 17px;
+      font-weight: 600;
+      background: #e8f5e9;
+      padding: 10px;
+      border-radius: 8px;
+      color: #1b5e20;
+      margin-top: 12px;
+      white-space: pre-line;
+    }
+
+    /* Reminder Notification Popup */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #43a047;
+      color: #fff;
+      padding: 15px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      animation: fadeInOut 5s ease forwards;
+      z-index: 1000;
+    }
+
+    @keyframes fadeInOut {
+      0% {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      10% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+    }
+
+    /* Reminder List */
+    #reminderList li {
+      background: #f1fff0;
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .delete-btn {
+      background: #d32f2f;
+      padding: 5px 10px;
+      border-radius: 6px;
+      color: #fff;
+      margin-left: 10px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: #b71c1c;
+    }
+
+    /* 🌗 Dark Mode Overrides */
+    body.dark {
+      background: radial-gradient(circle at top, #020617, #0f172a 45%, #111827);
+      color: #e5e7eb;
+    }
+
+    body.dark h1 {
+      color: #a7f3d0;
+      text-shadow: none;
+    }
+
+    body.dark .card {
+      background: #020617;
+      border-left-color: #22c55e;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    body.dark .card h2 {
+      color: #bbf7d0;
+    }
+
+    body.dark label {
+      color: #e5e7eb;
+    }
+
+    body.dark input,
+    body.dark select {
+      background: #020617;
+      color: #e5e7eb;
+      border-color: #374151;
+    }
+
+    body.dark input::placeholder {
+      color: #9ca3af;
+    }
+
+    body.dark p {
+      background: #020617;
+      color: #bbf7d0;
+    }
+
+    body.dark button {
+      background: #22c55e;
+      color: #022c22;
+    }
+
+    body.dark .theme-toggle button {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    body.dark .notification {
+      background: #16a34a;
+    }
+
+    body.dark .marquee {
+      background: #22c55e;
+      color: #022c22;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Top bar: language + theme -->
+    <div class="top-bar">
+      <div class="lang-switch">
+        <label for="languageSelect" data-i18n="language_label">Language:</label>
+        <select id="languageSelect" onchange="changeLanguage(this.value)">
+          <option value="en">English</option>
+          <option value="te">తెలుగు</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+      </div>
+      <div class="theme-toggle">
+        <button id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
+      </div>
+    </div>
+
+    <!-- Marquee tips -->
+    <marquee class="marquee">
+      🌾 Tip: Use reminders to schedule watering, fertilizer and pesticide sprays on time! &nbsp;|&nbsp;
+      💧 Check Irrigation & Seed Planner to save water and input cost. &nbsp;|&nbsp;
+      📈 Use Yield & Profit Calculator to estimate your farm income.
+    </marquee>
+
+    <h1 data-i18n="title">🚜 Smart Farmer Dashboard</h1>
+
+    <!-- 🌦 Weather -->
+    <div class="card">
+      <h2 data-i18n="weather_title">🌦 Weather</h2>
+      <label for="district" data-i18n="weather_district_label">Select District:</label>
+      <select id="district">
+        <option value="">-- Select --</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Warangal">Warangal</option>
+        <option value="Nalgonda">Nalgonda</option>
+        <option value="Karimnagar">Karimnagar</option>
+        <option value="Khammam">Khammam</option>
+        <option value="Medak">Medak</option>
+        <option value="Nizamabad">Nizamabad</option>
+        <option value="Adilabad">Adilabad</option>
+        <option value="Mahabubnagar">Mahabubnagar</option>
+        <option value="Rangareddy">Rangareddy</option>
+        <option value="Siddipet">Siddipet</option>
+        <option value="Suryapet">Suryapet</option>
+        <option value="Vikarabad">Vikarabad</option>
+        <option value="Jangaon">Jangaon</option>
+        <option value="Mancherial">Mancherial</option>
+        <option value="Kamareddy">Kamareddy</option>
+        <option value="Jagitial">Jagitial</option>
+        <option value="Peddapalli">Peddapalli</option>
+        <option value="Nirmal">Nirmal</option>
+        <option value="Mahabubabad">Mahabubabad</option>
+        <option value="Bhadradri Kothagudem">Bhadradri Kothagudem</option>
+        <option value="Jogulamba Gadwal">Jogulamba Gadwal</option>
+        <option value="Mulugu">Mulugu</option>
+        <option value="Nagarkurnool">Nagarkurnool</option>
+        <option value="Narayanpet">Narayanpet</option>
+        <option value="Wanaparthy">Wanaparthy</option>
+        <option value="Rajanna Sircilla">Rajanna Sircilla</option>
+      </select>
+      <button onclick="getWeather()" data-i18n="btn_check_weather">Check Weather</button>
+      <button onclick="resetWeather()" style="background:#d32f2f;" data-i18n="btn_reset_weather">Reset</button>
+      <p id="weatherResult"></p>
+    </div>
+
+    <!-- 🌱 Crop Suggestion -->
+    <div class="card">
+      <h2 data-i18n="crop_title">🌱 Crop Suggestion</h2>
+      <label for="soilType" data-i18n="soil_label">Soil Type:</label>
+      <select id="soilType">
+        <option value="">-- Select --</option>
+        <option value="Sandy">Sandy</option>
+        <option value="Clay">Clay</option>
+        <option value="Loamy">Loamy</option>
+        <option value="Red Soil">Red Soil</option>
+        <option value="Black Cotton Soil">Black Cotton Soil</option>
+        <option value="Alluvial Soil">Alluvial Soil</option>
+        <option value="Laterite Soil">Laterite Soil</option>
+        <option value="Peaty Soil">Peaty Soil</option>
+        <option value="Chalky Soil">Chalky Soil</option>
+        <option value="Saline Soil">Saline Soil</option>
+      </select>
+
+      <label for="season" data-i18n="season_label">Season:</label>
+      <select id="season">
+        <option value="">-- Select --</option>
+        <option value="Rabi">Rabi</option>
+        <option value="Kharif">Kharif</option>
+        <option value="Zaid">Zaid</option>
+        <option value="Summer">Summer</option>
+        <option value="Winter">Winter</option>
+        <option value="Autumn">Autumn</option>
+        <option value="Spring">Spring</option>
+        <option value="Monsoon">Monsoon</option>
+        <option value="Pre-Monsoon">Pre-Monsoon</option>
+        <option value="Post-Monsoon">Post-Monsoon</option>
+      </select>
+
+      <button onclick="suggestCrop()" data-i18n="btn_suggest_crop">Suggest Crop</button>
+      <button onclick="resetCrop()" style="background:#d32f2f;" data-i18n="btn_reset_crop">Reset</button>
+      <p id="cropResult"></p>
+    </div>
+
+    <!-- 💧 Fertilizer -->
+    <div class="card">
+      <h2 data-i18n="fert_title">💧 Fertilizer Suggestion</h2>
+      <label for="cropName" data-i18n="fert_crop_label">Crop:</label>
+      <select id="cropName">
+        <option value="">-- Select --</option>
+        <option value="Rice">Rice</option>
+        <option value="Wheat">Wheat</option>
+        <option value="Maize">Maize</option>
+        <option value="Cotton">Cotton</option>
+        <option value="Groundnut">Groundnut</option>
+        <option value="Red Gram">Red Gram</option>
+        <option value="Green Gram">Green Gram</option>
+        <option value="Soybean">Soybean</option>
+        <option value="Sugarcane">Sugarcane</option>
+        <option value="Sunflower">Sunflower</option>
+        <option value="Barley">Barley</option>
+        <option value="Millets">Millets</option>
+        <option value="Sorghum">Sorghum</option>
+        <option value="Peas">Peas</option>
+        <option value="Jowar">Jowar</option>
+        <option value="Paddy">Paddy</option>
+        <option value="Vegetables">Vegetables</option>
+        <option value="Pulses">Pulses</option>
+      </select>
+      <button onclick="getFertilizer()" data-i18n="btn_get_fert">Get Fertilizer</button>
+      <button onclick="resetFertilizer()" style="background:#d32f2f;" data-i18n="btn_reset_fert">Reset</button>
+      <p id="fertilizerResult"></p>
+    </div>
+
+    <!-- 📊 Market Price -->
+    <div class="card">
+      <h2 data-i18n="market_title">📊 Market Price</h2>
+      <label for="marketCrop" data-i18n="market_crop_label">Crop:</label>
+      <select id="marketCrop">
+        <option value="">-- Select --</option>
+        <option value="Rice">Rice</option>
+        <option value="Wheat">Wheat</option>
+        <option value="Maize">Maize</option>
+        <option value="Cotton">Cotton</option>
+        <option value="Groundnut">Groundnut</option>
+        <option value="Red Gram">Red Gram</option>
+        <option value="Green Gram">Green Gram</option>
+        <option value="Soybean">Soybean</option>
+        <option value="Sugarcane">Sugarcane</option>
+        <option value="Sunflower">Sunflower</option>
+        <option value="Barley">Barley</option>
+        <option value="Millets">Millets</option>
+        <option value="Sorghum">Sorghum</option>
+        <option value="Peas">Peas</option>
+        <option value="Jowar">Jowar</option>
+        <option value="Paddy">Paddy</option>
+        <option value="Vegetables">Vegetables</option>
+        <option value="Pulses">Pulses</option>
+        <option value="Tea">Tea</option>
+        <option value="Coffee">Coffee</option>
+        <option value="Spices">Spices</option>
+        <option value="Fruits">Fruits</option>
+      </select>
+      <button onclick="getMarketPrice()" data-i18n="btn_check_price">Check Price</button>
+      <button onclick="resetMarket()" style="background:#d32f2f;" data-i18n="btn_reset_market">Reset</button>
+      <p id="marketResult"></p>
+    </div>
+
+    <!-- 💧🌱 Irrigation & Seed Planner -->
+    <div class="card">
+      <h2>💧🌱 Irrigation & Seed Planner</h2>
+
+      <label for="planCrop">Crop:</label>
+      <select id="planCrop">
+        <option value="">-- Select --</option>
+        <option value="Paddy">Paddy</option>
+        <option value="Rice">Rice</option>
+        <option value="Wheat">Wheat</option>
+        <option value="Maize">Maize</option>
+        <option value="Cotton">Cotton</option>
+        <option value="Groundnut">Groundnut</option>
+        <option value="Soybean">Soybean</option>
+        <option value="Sugarcane">Sugarcane</option>
+        <option value="Sunflower">Sunflower</option>
+        <option value="Millets">Millets</option>
+        <option value="Pulses">Pulses</option>
+        <option value="Vegetables">Vegetables</option>
+      </select>
+
+      <label for="planSeason">Season:</label>
+      <select id="planSeason">
+        <option value="">-- Select --</option>
+        <option value="Kharif">Kharif</option>
+        <option value="Rabi">Rabi</option>
+        <option value="Zaid">Zaid</option>
+        <option value="Summer">Summer</option>
+        <option value="Winter">Winter</option>
+        <option value="Monsoon">Monsoon</option>
+      </select>
+
+      <label for="landSize">Land size (in acres):</label>
+      <input
+        type="number"
+        id="landSize"
+        min="0.1"
+        step="0.1"
+        placeholder="Enter land area in acres"
+      />
+
+      <button onclick="getIrrigationAndSeedPlan()">Get Plan</button>
+      <p id="planResult"></p>
+    </div>
+
+    <!-- 📐 Yield & Profit Calculator -->
+    <div class="card">
+      <h2>📐 Yield & Profit Calculator</h2>
+
+      <label for="yieldCrop">Crop:</label>
+      <select id="yieldCrop">
+        <option value="">-- Select --</option>
+        <option value="Rice">Rice</option>
+        <option value="Wheat">Wheat</option>
+        <option value="Maize">Maize</option>
+        <option value="Cotton">Cotton</option>
+        <option value="Groundnut">Groundnut</option>
+        <option value="Red Gram">Red Gram</option>
+        <option value="Green Gram">Green Gram</option>
+        <option value="Soybean">Soybean</option>
+        <option value="Sugarcane">Sugarcane</option>
+        <option value="Sunflower">Sunflower</option>
+        <option value="Barley">Barley</option>
+        <option value="Millets">Millets</option>
+        <option value="Sorghum">Sorghum</option>
+        <option value="Peas">Peas</option>
+        <option value="Jowar">Jowar</option>
+        <option value="Paddy">Paddy</option>
+        <option value="Vegetables">Vegetables</option>
+        <option value="Pulses">Pulses</option>
+      </select>
+
+      <label for="yieldLand">Land size (in acres):</label>
+      <input
+        type="number"
+        id="yieldLand"
+        min="0.1"
+        step="0.1"
+        placeholder="Enter land area in acres"
+      />
+
+      <label for="yieldPerAcre">Expected yield per acre (in quintals):</label>
+      <input
+        type="number"
+        id="yieldPerAcre"
+        min="0.1"
+        step="0.1"
+        placeholder="Eg: 20"
+      />
+
+      <label for="yieldPrice">Market price (₹ per quintal):</label>
+      <input
+        type="number"
+        id="yieldPrice"
+        min="1"
+        step="1"
+        placeholder="Leave empty to use default price"
+      />
+
+      <button onclick="calculateYieldProfit()">Calculate</button>
+      <p id="yieldResult"></p>
+    </div>
+
+    <!-- 🐞 Disease & Treatment -->
+    <div class="card">
+      <h2 data-i18n="disease_title">🐞 Disease & Treatment</h2>
+      <label for="diseaseCrop" data-i18n="disease_crop_label">Crop:</label>
+      <select id="diseaseCrop">
+        <option value="">-- Select --</option>
+        <option value="Rice">Rice</option>
+        <option value="Wheat">Wheat</option>
+        <option value="Maize">Maize</option>
+        <option value="Cotton">Cotton</option>
+        <option value="Groundnut">Groundnut</option>
+        <option value="Soybean">Soybean</option>
+        <option value="Sugarcane">Sugarcane</option>
+        <option value="Sunflower">Sunflower</option>
+        <option value="Pulses">Pulses</option>
+        <option value="Vegetables">Vegetables</option>
+      </select>
+
+      <label for="diseaseType" data-i18n="disease_type_label">Disease / Pest:</label>
+      <select id="diseaseType">
+        <option value="">-- Select --</option>
+        <option value="Blast">Blast</option>
+        <option value="Brown Leaf Spot">Brown Leaf Spot</option>
+        <option value="Bacterial Blight">Bacterial Blight</option>
+        <option value="Stem Borer">Stem Borer</option>
+        <option value="Rust">Rust</option>
+        <option value="Wilt">Wilt</option>
+        <option value="Root Rot">Root Rot</option>
+        <option value="Aphids">Aphids</option>
+        <option value="Bollworm">Bollworm</option>
+        <option value="Leaf Curl">Leaf Curl</option>
+      </select>
+
+      <button onclick="getDiseaseSuggestion()" data-i18n="btn_get_disease">Get Suggestion</button>
+      <p id="diseaseResult"></p>
+    </div>
+
+    <!-- 🔔 Reminder -->
+    <div class="card">
+      <h2 data-i18n="reminder_title">🔔 Reminders</h2>
+
+      <label for="task" data-i18n="reminder_task_label">Task:</label>
+      <input
+        type="text"
+        id="task"
+        placeholder="Eg: Water crops, Spray pesticide"
+        data-i18n-placeholder="reminder_task_placeholder"
+      />
+
+      <!-- Task Type dropdown -->
+      <label for="taskType">Task Type:</label>
+      <select id="taskType">
+        <option value="">-- Select Type --</option>
+        <option value="watering">💧 Watering</option>
+        <option value="fertilizer">🌱 Fertilizer</option>
+        <option value="pesticide">🐞 Pesticide</option>
+        <option value="harvest">🌾 Harvest</option>
+      </select>
+
+      <label for="reminderDate" data-i18n="reminder_date_label">Date:</label>
+      <input type="date" id="reminderDate" />
+
+      <label for="reminderTime" data-i18n="reminder_time_label">Time:</label>
+      <input type="time" id="reminderTime" />
+
+      <button onclick="setReminder()" data-i18n="btn_set_reminder">Set Reminder</button>
+      <button onclick="clearAllReminders()" data-i18n="btn_clear_reminders">Clear All</button>
+
+      <ul id="reminderList"></ul>
+
+      <audio id="alarmSound" src="alarm.mp3" preload="auto"></audio>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- TRANSLATIONS ---------- */
+    const translations = {
+      en: {
+        language_label: "Language:",
+        title: "🚜 Smart Farmer Dashboard",
+        weather_title: "🌦 Weather",
+        weather_district_label: "Select District:",
+        btn_check_weather: "Check Weather",
+        btn_reset_weather: "Reset",
+        crop_title: "🌱 Crop Suggestion",
+        soil_label: "Soil Type:",
+        season_label: "Season:",
+        btn_suggest_crop: "Suggest Crop",
+        btn_reset_crop: "Reset",
+        fert_title: "💧 Fertilizer Suggestion",
+        fert_crop_label: "Crop:",
+        btn_get_fert: "Get Fertilizer",
+        btn_reset_fert: "Reset",
+        market_title: "📊 Market Price",
+        market_crop_label: "Crop:",
+        btn_check_price: "Check Price",
+        btn_reset_market: "Reset",
+        reminder_title: "🔔 Reminders",
+        reminder_task_label: "Task:",
+        reminder_task_placeholder: "Eg: Water crops, Spray pesticide",
+        reminder_date_label: "Date:",
+        reminder_time_label: "Time:",
+        btn_set_reminder: "Set Reminder",
+        btn_clear_reminders: "Clear All",
+        weather_select_district_warning: "⚠ Please select a district.",
+        crop_select_warning: "⚠ Please select both soil type and season.",
+        fert_select_warning: "⚠ Please select a crop.",
+        market_select_warning: "⚠ Select a crop.",
+        reminder_input_warning: "⚠ Enter task, date, and time.",
+        reminder_future_warning: "⚠ Choose a future time.",
+        reminder_notification: "🔔 Reminder: {task}",
+        confirm_clear_reminders: "🗑 Delete all reminders?",
+        disease_title: "🐞 Disease & Treatment",
+        disease_crop_label: "Crop:",
+        disease_type_label: "Disease / Pest:",
+        btn_get_disease: "Get Suggestion",
+        disease_select_warning: "⚠ Select crop and disease.",
+        disease_result:
+          "🐞 {crop} – {disease}\n\nSymptoms:\n{symptoms}\n\nTreatment:\n{treatment}"
+      },
+      te: {
+        language_label: "భాష:",
+        title: "🚜 స్మార్ట్ రైతు డ్యాష్‌బోర్డ్",
+        weather_title: "🌦 వాతావరణం",
+        weather_district_label: "జిల్లాను ఎంచుకోండి:",
+        btn_check_weather: "వాతావరణం చూపించు",
+        btn_reset_weather: "రిసెట్",
+        crop_title: "🌱 పంట సూచన",
+        soil_label: "మట్టి రకం:",
+        season_label: "సీజన్:",
+        btn_suggest_crop: "పంట సూచించు",
+        btn_reset_crop: "రిసెట్",
+        fert_title: "💧 ఎరువు సూచన",
+        fert_crop_label: "పంట:",
+        btn_get_fert: "ఎరువు చూపించు",
+        btn_reset_fert: "రిసెట్",
+        market_title: "📊 మార్కెట్ ధర",
+        market_crop_label: "పంట:",
+        btn_check_price: "ధర చూపించు",
+        btn_reset_market: "రిసెట్",
+        reminder_title: "🔔 రిమైండర్లు",
+        reminder_task_label: "పని:",
+        reminder_task_placeholder: "ఉదా: నీళ్లు పోయాలి, పురుగుమందు చల్లాలి",
+        reminder_date_label: "తేదీ:",
+        reminder_time_label: "సమయం:",
+        btn_set_reminder: "రిమైండర్ సెట్ చేయి",
+        btn_clear_reminders: "అన్నీ క్లియర్ చేయి",
+        weather_select_district_warning: "⚠ దయచేసి జిల్లా ఎంచుకోండి.",
+        crop_select_warning: "⚠ దయచేసి మట్టి రకం మరియు సీజన్ రెండూ ఎంచుకోండి.",
+        fert_select_warning: "⚠ దయచేసి పంటను ఎంచుకోండి.",
+        market_select_warning: "⚠ దయచేసి పంటను ఎంచుకోండి.",
+        reminder_input_warning: "⚠ పని, తేదీ, సమయం నమోదు చేయండి.",
+        reminder_future_warning: "⚠ భవిష్యత్తు సమయాన్ని ఎంచుకోండి.",
+        reminder_notification: "🔔 రిమైండర్: {task}",
+        confirm_clear_reminders: "🗑 అన్ని రిమైండర్లను తొలగించాలా?",
+        disease_title: "🐞 వ్యాధి & చికిత్స",
+        disease_crop_label: "పంట:",
+        disease_type_label: "వ్యాధి / పురుగు:",
+        btn_get_disease: "సూచన చూపించు",
+        disease_select_warning: "⚠ పంట, వ్యాధి రెండూ ఎంచుకోండి.",
+        disease_result:
+          "🐞 {crop} – {disease}\n\nలక్షణాలు:\n{symptoms}\n\nచికిత్స:\n{treatment}"
+      },
+      hi: {
+        language_label: "भाषा:",
+        title: "🚜 स्मार्ट किसान डैशबोर्ड",
+        weather_title: "🌦 मौसम",
+        weather_district_label: "जिला चुनें:",
+        btn_check_weather: "मौसम देखें",
+        btn_reset_weather: "रीसेट",
+        crop_title: "🌱 फसल सुझाव",
+        soil_label: "मिट्टी का प्रकार:",
+        season_label: "मौसम:",
+        btn_suggest_crop: "फसल सुझाएँ",
+        btn_reset_crop: "रीसेट",
+        fert_title: "💧 उर्वरक सुझाव",
+        fert_crop_label: "फसल:",
+        btn_get_fert: "उर्वरक देखें",
+        btn_reset_fert: "रीसेट",
+        market_title: "📊 बाजार भाव",
+        market_crop_label: "फसल:",
+        btn_check_price: "भाव देखें",
+        btn_reset_market: "रीसेट",
+        reminder_title: "🔔 रिमाइंडर",
+        reminder_task_label: "कार्य:",
+        reminder_task_placeholder: "जैसे: सिंचाई, कीटनाशक छिड़काव",
+        reminder_date_label: "तारीख:",
+        reminder_time_label: "समय:",
+        btn_set_reminder: "रिमाइंडर सेट करें",
+        btn_clear_reminders: "सभी हटाएँ",
+        weather_select_district_warning: "⚠ कृपया जिला चुनें.",
+        crop_select_warning: "⚠ कृपया मिट्टी और मौसम दोनों चुनें.",
+        fert_select_warning: "⚠ कृपया फसल चुनें.",
+        market_select_warning: "⚠ कृपया फसल चुनें.",
+        reminder_input_warning: "⚠ कार्य, तारीख और समय दर्ज करें.",
+        reminder_future_warning: "⚠ भविष्य का समय चुनें.",
+        reminder_notification: "🔔 रिमाइंडर: {task}",
+        confirm_clear_reminders: "🗑 सभी रिमाइंडर हटाएँ?",
+        disease_title: "🐞 रोग और उपचार",
+        disease_crop_label: "फसल:",
+        disease_type_label: "रोग / कीट:",
+        btn_get_disease: "सुझाव देखें",
+        disease_select_warning: "⚠ कृपया फसल और रोग चुनें.",
+        disease_result:
+          "🐞 {crop} – {disease}\n\nलक्षण:\n{symptoms}\n\nउपचार:\n{treatment}"
+      }
+    };
+
+    let currentLang = "en";
+
+    function t(key) {
+      const langPack = translations[currentLang] || translations.en;
+      return langPack[key] || translations.en[key] || key;
+    }
+
+    function applyTranslations() {
+      const elements = document.querySelectorAll("[data-i18n]");
+      elements.forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        const text = t(key);
+        if (text) el.textContent = text;
+      });
+
+      const placeholders = document.querySelectorAll("[data-i18n-placeholder]");
+      placeholders.forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        const text = t(key);
+        if (text) el.placeholder = text;
+      });
+    }
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      applyTranslations();
+    }
+
+    // 🌗 Theme toggle
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.getElementById("themeToggleBtn");
+      const isDark = body.classList.toggle("dark");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      if (btn) btn.textContent = isDark ? "☀ Light Mode" : "🌙 Dark Mode";
+    }
+
+    /* ---------- WEATHER (per district) ---------- */
+    const weatherData = {
+      Hyderabad: { temp: "32°C", condition: "Sunny" },
+      Warangal: { temp: "30°C", condition: "Partly Cloudy" },
+      Nalgonda: { temp: "33°C", condition: "Hot & Dry" },
+      Karimnagar: { temp: "29°C", condition: "Cloudy" },
+      Khammam: { temp: "31°C", condition: "Humid, Light Clouds" },
+      Medak: { temp: "28°C", condition: "Cool Breeze" },
+      Nizamabad: { temp: "27°C", condition: "Mild & Cloudy" },
+      Adilabad: { temp: "26°C", condition: "Pleasant & Cool" },
+      Mahabubnagar: { temp: "31°C", condition: "Sunny Intervals" },
+      Rangareddy: { temp: "30°C", condition: "Clear Sky" },
+      Siddipet: { temp: "29°C", condition: "Partly Cloudy" },
+      Suryapet: { temp: "32°C", condition: "Sunny & Warm" },
+      Vikarabad: { temp: "25°C", condition: "Cool & Windy" },
+      Jangaon: { temp: "29°C", condition: "Cloudy" },
+      Mancherial: { temp: "30°C", condition: "Hot & Humid" },
+      Kamareddy: { temp: "27°C", condition: "Pleasant" },
+      Jagitial: { temp: "28°C", condition: "Cloudy with Breeze" },
+      Peddapalli: { temp: "29°C", condition: "Warm & Cloudy" },
+      Nirmal: { temp: "26°C", condition: "Cool & Pleasant" },
+      Mahabubabad: { temp: "30°C", condition: "Humid" },
+      "Bhadradri Kothagudem": { temp: "31°C", condition: "Humid, Cloudy" },
+      "Jogulamba Gadwal": { temp: "32°C", condition: "Very Hot" },
+      Mulugu: { temp: "27°C", condition: "Cloudy & Cool" },
+      Nagarkurnool: { temp: "29°C", condition: "Sunny Intervals" },
+      Narayanpet: { temp: "31°C", condition: "Hot & Dry" },
+      Wanaparthy: { temp: "30°C", condition: "Clear Sky" },
+      "Rajanna Sircilla": { temp: "28°C", condition: "Pleasant & Cloudy" }
+    };
+
+    function getWeather() {
+      const district = document.getElementById("district").value;
+      const result = document.getElementById("weatherResult");
+      if (!district) {
+        result.textContent = t("weather_select_district_warning");
+        return;
+      }
+      const info = weatherData[district] || { temp: "30°C", condition: "Clear Sky" };
+      result.textContent = `🌤 Weather in ${district}: ${info.temp}, ${info.condition}.`;
+    }
+
+    function resetWeather() {
+      document.getElementById("district").value = "";
+      document.getElementById("weatherResult").textContent = "";
+    }
+
+    /* ---------- CROP SUGGESTION ---------- */
+    function suggestCrop() {
+      const soil = document.getElementById("soilType").value;
+      const season = document.getElementById("season").value;
+      const result = document.getElementById("cropResult");
+
+      if (!soil || !season) {
+        result.textContent = t("crop_select_warning");
+        return;
+      }
+
+      const suggestions = {
+        Sandy: { Rabi: "Groundnut", Kharif: "Maize", Zaid: "Millets", Summer: "Vegetables", Winter: "Wheat" },
+        Clay: { Rabi: "Wheat", Kharif: "Rice", Zaid: "Pulses", Summer: "Paddy", Winter: "Barley" },
+        Loamy: { Rabi: "Wheat", Kharif: "Cotton", Zaid: "Vegetables", Summer: "Maize", Winter: "Peas" },
+        "Red Soil": { Rabi: "Sunflower", Kharif: "Cotton", Zaid: "Maize", Summer: "Groundnut", Winter: "Sorghum" },
+        "Black Cotton Soil": { Rabi: "Jowar", Kharif: "Cotton", Zaid: "Soybean", Summer: "Maize", Winter: "Gram" }
+      };
+
+      const crop = suggestions[soil]?.[season] || "Rice";
+      result.textContent = `🌾 Recommended crop for ${soil} in ${season}: ${crop}.`;
+    }
+
+    function resetCrop() {
+      document.getElementById("cropResult").textContent = "";
+      document.getElementById("soilType").selectedIndex = 0;
+      document.getElementById("season").selectedIndex = 0;
+    }
+
+    /* ---------- FERTILIZER ---------- */
+    function getFertilizer() {
+      const crop = document.getElementById("cropName").value;
+      const result = document.getElementById("fertilizerResult");
+
+      const fertilizers = {
+        Rice: "Urea, DAP, Potash",
+        Wheat: "NPK, Urea, Ammonium Sulphate",
+        Maize: "Urea, SSP, Potash",
+        Cotton: "NPK Mixture, Zinc Sulphate",
+        Groundnut: "Gypsum, SSP, Urea",
+        "Red Gram": "DAP, MOP, Urea",
+        "Green Gram": "DAP, Ammonium Phosphate",
+        Soybean: "Urea, SSP, Sulphur",
+        Sugarcane: "Urea, Potash, Phosphate",
+        Sunflower: "Urea, DAP, Potassium Sulphate",
+        Vegetables: "NPK Mixture, Organic Compost",
+        Pulses: "DAP, MOP, Urea",
+        Barley: "Urea, DAP, Potash",
+        Millets: "Urea, SSP, Potash",
+        Sorghum: "DAP, MOP, Urea",
+        Peas: "DAP, Ammonium Phosphate",
+        Jowar: "Urea, DAP, Potash",
+        Paddy: "Urea, DAP, Potash"
+      };
+
+      if (!fertilizers[crop]) {
+        result.textContent = t("fert_select_warning");
+        return;
+      }
+
+      const fert = fertilizers[crop];
+      result.textContent = `💧 Recommended fertilizers for ${crop}: ${fert}.`;
+    }
+
+    function resetFertilizer() {
+      document.getElementById("fertilizerResult").textContent = "";
+      document.getElementById("cropName").selectedIndex = 0;
+    }
+
+    /* ---------- MARKET PRICE ---------- */
+    const marketPrices = {
+      Rice: "₹2200 / quintal",
+      Wheat: "₹2100 / quintal",
+      Maize: "₹1900 / quintal",
+      Cotton: "₹6500 / quintal",
+      Groundnut: "₹5500 / quintal",
+      "Red Gram": "₹7200 / quintal",
+      "Green Gram": "₹6800 / quintal",
+      Soybean: "₹5200 / quintal",
+      Sugarcane: "₹3400 / ton",
+      Sunflower: "₹6000 / quintal",
+      Vegetables: "₹3000 / quintal",
+      Pulses: "₹4000 / quintal",
+      Barley: "₹2000 / quintal",
+      Millets: "₹2500 / quintal",
+      Sorghum: "₹2300 / quintal",
+      Peas: "₹4500 / quintal",
+      Jowar: "₹2400 / quintal",
+      Paddy: "₹2100 / quintal",
+      Tea: "₹5000 / quintal",
+      Coffee: "₹7000 / quintal",
+      Spices: "₹6000 / quintal",
+      Fruits: "₹3500 / quintal"
+    };
+
+    const marketPriceNumbers = {
+      Rice: 2200,
+      Wheat: 2100,
+      Maize: 1900,
+      Cotton: 6500,
+      Groundnut: 5500,
+      "Red Gram": 7200,
+      "Green Gram": 6800,
+      Soybean: 5200,
+      Sugarcane: 3400,
+      Sunflower: 6000,
+      Vegetables: 3000,
+      Pulses: 4000,
+      Barley: 2000,
+      Millets: 2500,
+      Sorghum: 2300,
+      Peas: 4500,
+      Jowar: 2400,
+      Paddy: 2100,
+      Tea: 5000,
+      Coffee: 7000,
+      Spices: 6000,
+      Fruits: 3500
+    };
+
+    function getMarketPrice() {
+      const crop = document.getElementById("marketCrop").value;
+      const result = document.getElementById("marketResult");
+
+      if (!marketPrices[crop]) {
+        result.textContent = t("market_select_warning");
+        return;
+      }
+
+      const price = marketPrices[crop];
+      result.textContent = `📊 Current market price of ${crop}: ${price}.`;
+    }
+
+    function resetMarket() {
+      document.getElementById("marketResult").textContent = "";
+      document.getElementById("marketCrop").selectedIndex = 0;
+    }
+
+    /* ---------- DISEASE & TREATMENT ---------- */
+    const diseaseData = {
+      Rice: {
+        Blast: {
+          symptoms: "Diamond-shaped lesions on leaves, drying of leaves and neck of panicle.",
+          treatment: "Use fungicides like tricyclazole, avoid excess nitrogen, maintain proper spacing."
+        },
+        "Brown Leaf Spot": {
+          symptoms: "Brown circular spots with grey center on leaves.",
+          treatment: "Spray mancozeb or chlorothalonil, use disease-free seed and balanced fertilizers."
+        },
+        "Bacterial Blight": {
+          symptoms: "Yellowing and drying of leaves starting from tip, wilting.",
+          treatment: "Use copper-based bactericides, resistant varieties, and field sanitation."
+        },
+        "Stem Borer": {
+          symptoms: "Dead hearts in young crop, white ears in mature crop.",
+          treatment: "Use Tricho cards, need-based insecticides like chlorantraniliprole."
+        }
+      },
+      Wheat: {
+        Rust: {
+          symptoms: "Reddish-brown pustules on leaves and stems.",
+          treatment: "Spray propiconazole or mancozeb, use resistant varieties."
+        },
+        "Root Rot": {
+          symptoms: "Stunted plants, brown roots, poor tillering.",
+          treatment: "Seed treatment with fungicide, improve drainage, crop rotation."
+        }
+      },
+      Cotton: {
+        Bollworm: {
+          symptoms: "Holes in bolls, shedding of fruiting bodies.",
+          treatment: "Pheromone traps, biological control, selective insecticides at ETL."
+        },
+        "Leaf Curl": {
+          symptoms: "Upward curling of leaves, stunted growth.",
+          treatment: "Control whiteflies, remove infected plants, use resistant hybrids."
+        },
+        Aphids: {
+          symptoms: "Sticky honeydew, curling and yellowing of leaves.",
+          treatment: "Spray neem-based formulations or systemic insecticides if severe."
+        }
+      },
+      Generic: {
+        Aphids: {
+          symptoms: "Clusters of small soft-bodied insects, sticky honeydew, sooty mold.",
+          treatment: "Encourage ladybird beetles, use neem oil or selective insecticides."
+        },
+        Wilt: {
+          symptoms: "Sudden wilting of plants, vascular discoloration.",
+          treatment: "Use disease-free seed, crop rotation, soil solarization, resistant varieties."
+        },
+        "Root Rot": {
+          symptoms: "Roots turn brown/black and decay, plants lodge or dry.",
+          treatment: "Improve drainage, avoid waterlogging, seed treatment with fungicide."
+        }
+      }
+    };
+
+    function getDiseaseSuggestion() {
+      const crop = document.getElementById("diseaseCrop").value;
+      const disease = document.getElementById("diseaseType").value;
+      const result = document.getElementById("diseaseResult");
+
+      if (!crop || !disease) {
+        result.textContent = t("disease_select_warning");
+        return;
+      }
+
+      const info =
+        (diseaseData[crop] && diseaseData[crop][disease]) ||
+        (diseaseData.Generic && diseaseData.Generic[disease]);
+
+      if (!info) {
+        result.textContent =
+          "Basic field sanitation, remove infected plants, and consult local agriculture officer for exact pesticide dose.";
+        return;
+      }
+
+      const msg = t("disease_result")
+        .replace("{crop}", crop)
+        .replace("{disease}", disease)
+        .replace("{symptoms}", info.symptoms)
+        .replace("{treatment}", info.treatment);
+
+      result.textContent = msg;
+    }
+
+    /* ---------- IRRIGATION & SEED PLANNER ---------- */
+    const irrigationData = {
+      Paddy: {
+        Kharif: {
+          gap: "3–4 days",
+          intensity: "Heavy",
+          note: "Keep field moist; do not let water stand too deep for long time."
+        },
+        Rabi: {
+          gap: "5–7 days",
+          intensity: "Medium",
+          note: "Irrigate at critical stages like tillering and panicle initiation."
+        },
+        default: {
+          gap: "4–5 days",
+          intensity: "Medium",
+          note: "Maintain 2–3 cm water during vegetative stage; reduce at maturity."
+        }
+      },
+      Rice: {
+        Kharif: {
+          gap: "3–4 days",
+          intensity: "Heavy",
+          note: "Continuous shallow flooding is best; drain before harvest."
+        },
+        default: {
+          gap: "5–6 days",
+          intensity: "Medium",
+          note: "Avoid complete drying and prolonged standing water."
+        }
+      },
+      Wheat: {
+        Rabi: {
+          gap: "7–10 days",
+          intensity: "Medium",
+          note: "Irrigate at crown root, tillering, jointing and grain filling stages."
+        },
+        default: {
+          gap: "8–12 days",
+          intensity: "Light–Medium",
+          note: "Do not allow waterlogging; light frequent irrigation is preferred."
+        }
+      },
+      Maize: {
+        Kharif: {
+          gap: "5–7 days",
+          intensity: "Medium",
+          note: "Critical stages are knee-high, tasseling and grain filling."
+        },
+        default: {
+          gap: "6–8 days",
+          intensity: "Medium",
+          note: "Maintain good moisture but avoid waterlogging."
+        }
+      },
+      Cotton: {
+        Kharif: {
+          gap: "7–10 days",
+          intensity: "Medium",
+          note: "Light irrigation during vegetative stage; avoid excess at boll opening."
+        },
+        default: {
+          gap: "8–12 days",
+          intensity: "Light–Medium",
+          note: "Slight stress before flowering can help control excessive vegetative growth."
+        }
+      },
+      Groundnut: {
+        Kharif: {
+          gap: "6–8 days",
+          intensity: "Light–Medium",
+          note: "Keep soil moist at pegging and pod development stages."
+        },
+        default: {
+          gap: "7–10 days",
+          intensity: "Light–Medium",
+          note: "Avoid standing water; groundnut is sensitive to waterlogging."
+        }
+      },
+      Soybean: {
+        Kharif: {
+          gap: "6–8 days",
+          intensity: "Medium",
+          note: "Critical stages are flowering and pod filling; avoid drought then."
+        },
+        default: {
+          gap: "7–9 days",
+          intensity: "Medium",
+          note: "Good drainage is important to reduce root diseases."
+        }
+      },
+      Sugarcane: {
+        default: {
+          gap: "7–10 days (summer), 12–15 days (winter)",
+          intensity: "Heavy",
+          note: "High water-demand crop; do not allow long dry spells."
+        }
+      },
+      Sunflower: {
+        default: {
+          gap: "7–10 days",
+          intensity: "Medium",
+          note: "Maintain moisture at flowering and seed filling stages."
+        }
+      },
+      Millets: {
+        default: {
+          gap: "10–15 days",
+          intensity: "Light",
+          note: "Drought-tolerant; irrigate only at critical stages."
+        }
+      },
+      Pulses: {
+        default: {
+          gap: "8–12 days",
+          intensity: "Light–Medium",
+          note: "Do not over-irrigate; pulses are sensitive to waterlogging."
+        }
+      },
+      Vegetables: {
+        Summer: {
+          gap: "2–3 days",
+          intensity: "Medium–Heavy",
+          note: "High water need in summer; drip irrigation is ideal."
+        },
+        Winter: {
+          gap: "4–6 days",
+          intensity: "Medium",
+          note: "Avoid wetting foliage too late in the day to reduce diseases."
+        },
+        default: {
+          gap: "3–5 days",
+          intensity: "Medium",
+          note: "Frequency depends on crop and soil; keep root zone moist."
+        }
+      }
+    };
+
+    const seedData = {
+      Paddy: { ratePerAcre: 10, unit: "kg", approxCostPerKg: 40 },
+      Rice: { ratePerAcre: 10, unit: "kg", approxCostPerKg: 40 },
+      Wheat: { ratePerAcre: 50, unit: "kg", approxCostPerKg: 30 },
+      Maize: { ratePerAcre: 8, unit: "kg", approxCostPerKg: 150 },
+      Cotton: { ratePerAcre: 2, unit: "kg", approxCostPerKg: 800 },
+      Groundnut: { ratePerAcre: 40, unit: "kg", approxCostPerKg: 70 },
+      Soybean: { ratePerAcre: 30, unit: "kg", approxCostPerKg: 60 },
+      Sugarcane: { ratePerAcre: 3500, unit: "setts (2–3 bud)", approxCostPerKg: 0.8 },
+      Sunflower: { ratePerAcre: 2, unit: "kg", approxCostPerKg: 200 },
+      Millets: { ratePerAcre: 4, unit: "kg", approxCostPerKg: 80 },
+      Pulses: { ratePerAcre: 12, unit: "kg", approxCostPerKg: 90 },
+      Vegetables: { ratePerAcre: 0.5, unit: "kg (hybrid)", approxCostPerKg: 1500 }
+    };
+
+    function getIrrigationAndSeedPlan() {
+      const crop = document.getElementById("planCrop").value;
+      const season = document.getElementById("planSeason").value;
+      const landStr = document.getElementById("landSize").value;
+      const result = document.getElementById("planResult");
+
+      if (!crop || !season || !landStr) {
+        result.textContent = "⚠ Please select crop, season and enter land size.";
+        return;
+      }
+
+      const land = parseFloat(landStr);
+      if (isNaN(land) || land <= 0) {
+        result.textContent = "⚠ Enter a valid land size (greater than 0).";
+        return;
+      }
+
+      const irrCrop = irrigationData[crop] || {};
+      const irr =
+        irrCrop[season] ||
+        irrCrop.default || {
+          gap: "5–7 days",
+          intensity: "Medium",
+          note: "Adjust based on soil moisture, rainfall and crop stage."
+        };
+
+      const seedInfo = seedData[crop];
+      let seedText =
+        "Seed data not available. Please contact local agriculture officer for exact seed rate.";
+
+      if (seedInfo) {
+        const qty = land * seedInfo.ratePerAcre;
+        const cost = qty * seedInfo.approxCostPerKg;
+        seedText =
+          `• Recommended seed rate: ${seedInfo.ratePerAcre} ${seedInfo.unit} per acre\n` +
+          `• For ${land.toFixed(1)} acre(s): ${qty.toFixed(1)} ${seedInfo.unit}\n` +
+          `• Approx seed cost: ₹${cost.toFixed(0)} (may vary in market)`;
+      }
+
+      result.textContent =
+        `💧 Irrigation Plan\n` +
+        `• Water every: ${irr.gap}\n` +
+        `• Irrigation intensity: ${irr.intensity}\n` +
+        `• Note: ${irr.note}\n\n` +
+        `🌱 Seed & Input Plan\n` +
+        seedText;
+    }
+
+    /* ---------- YIELD & PROFIT CALCULATOR ---------- */
+    function calculateYieldProfit() {
+      const crop = document.getElementById("yieldCrop").value;
+      const landStr = document.getElementById("yieldLand").value;
+      const perAcreStr = document.getElementById("yieldPerAcre").value;
+      const customPriceStr = document.getElementById("yieldPrice").value;
+      const result = document.getElementById("yieldResult");
+
+      if (!crop || !landStr || !perAcreStr) {
+        result.textContent =
+          "⚠ Please select crop and enter land size and expected yield per acre.";
+        return;
+      }
+
+      const land = parseFloat(landStr);
+      const perAcre = parseFloat(perAcreStr);
+
+      if (isNaN(land) || land <= 0 || isNaN(perAcre) || perAcre <= 0) {
+        result.textContent =
+          "⚠ Enter valid numbers for land size and yield per acre (greater than 0).";
+        return;
+      }
+
+      let price;
+      if (customPriceStr) {
+        price = parseFloat(customPriceStr);
+        if (isNaN(price) || price <= 0) {
+          result.textContent =
+            "⚠ Enter a valid market price or leave the field empty to use default price.";
+          return;
+        }
+      } else {
+        price = marketPriceNumbers[crop];
+        if (!price) {
+          result.textContent =
+            "⚠ No default price available for this crop. Please enter market price manually.";
+          return;
+        }
+      }
+
+      const totalYield = land * perAcre;
+      const income = totalYield * price;
+
+      result.textContent =
+        `📐 Yield & Profit Summary\n` +
+        `• Total expected yield: ${totalYield.toFixed(2)} quintals\n` +
+        `• Market price used: ₹${price.toFixed(0)} per quintal\n` +
+        `• Estimated income: ₹${income.toFixed(2)}`;
+    }
+
+    /* ---------- REMINDERS ---------- */
+    const taskTypeLabels = {
+      watering: "💧 Watering",
+      fertilizer: "🌱 Fertilizer",
+      pesticide: "🐞 Pesticide",
+      harvest: "🌾 Harvest"
+    };
+
+    let reminders = JSON.parse(localStorage.getItem("reminders") || "[]");
+    const alarmSound = document.getElementById("alarmSound");
+
+    function displayReminders() {
+      const list = document.getElementById("reminderList");
+      list.innerHTML = reminders
+        .map((r, i) => {
+          const typeLabel = r.type ? taskTypeLabels[r.type] || "" : "";
+          const typePart = typeLabel ? `[${typeLabel}] ` : "";
+          return `<li>${typePart}${r.task} — ${new Date(r.time).toLocaleString()}
+            <button onclick="deleteReminder(${i})" class="delete-btn">❌</button></li>`;
+        })
+        .join("");
+    }
+
+    function showNotification(message) {
+      const div = document.createElement("div");
+      div.className = "notification";
+      div.textContent = message;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 5000);
+    }
+
+    function setReminder() {
+      const task = document.getElementById("task").value;
+      const date = document.getElementById("reminderDate").value;
+      const time = document.getElementById("reminderTime").value;
+      const type = document.getElementById("taskType").value;
+
+      if (!task || !date || !time || !type) {
+        alert("⚠ Enter task, select type, date, and time.");
+        return;
+      }
+
+      const reminderDateTime = new Date(`${date}T${time}`);
+      const now = new Date();
+      if (reminderDateTime <= now) {
+        alert(t("reminder_future_warning"));
+        return;
+      }
+
+      const reminderObj = { task, time: reminderDateTime.toISOString(), type };
+      reminders.push(reminderObj);
+      localStorage.setItem("reminders", JSON.stringify(reminders));
+      displayReminders();
+
+      const diff = reminderDateTime - now;
+      setTimeout(() => {
+        if (alarmSound) alarmSound.play();
+        const label = taskTypeLabels[type] || "";
+        const msgPrefix = label ? `[${label}] ` : "";
+        showNotification(msgPrefix + t("reminder_notification").replace("{task}", task));
+      }, diff);
+
+      document.getElementById("task").value = "";
+      document.getElementById("reminderDate").value = "";
+      document.getElementById("reminderTime").value = "";
+      document.getElementById("taskType").value = "";
+    }
+
+    function deleteReminder(i) {
+      reminders.splice(i, 1);
+      localStorage.setItem("reminders", JSON.stringify(reminders));
+      displayReminders();
+    }
+
+    function clearAllReminders() {
+      if (confirm(t("confirm_clear_reminders"))) {
+        reminders = [];
+        localStorage.removeItem("reminders");
+        displayReminders();
+      }
+    }
+
+    /* ---------- ON LOAD ---------- */
+    window.onload = function () {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark");
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) btn.textContent = "☀ Light Mode";
+      }
+
+      displayReminders();
+      applyTranslations();
+    };
+  </script>
+</body>
+</html>
